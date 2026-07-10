@@ -16,48 +16,40 @@ import static org.mockito.Mockito.when;
 class InsuranceTransformationServiceTest {
 
     @Mock
-    private ValidatorStrategy tcknValidator;
+    private TcknValidator tcknValidator;
 
     @Mock
-    private ValidatorStrategy luhnValidator;
+    private LuhnValidator luhnValidator;
 
     @InjectMocks
     private InsuranceTransformationService service;
 
     @Test
     void shouldProcessSuccessfullyWhenBothInputsAreValid() {
-        // Arrange
-        when(tcknValidator.validate(anyString())).thenReturn(true);
-        when(luhnValidator.validate(anyString())).thenReturn(true);
+        when(tcknValidator.validateTckn(anyString())).thenReturn(true);
+        when(luhnValidator.validateCard(anyString())).thenReturn(true);
 
-        // Act & Assert
-        assertDoesNotThrow(() -> service.processPolicyCreation("12345678901", "4000123456789010"));
+        assertDoesNotThrow(() -> service.process("12345678901", "4000123456789010"));
     }
 
     @Test
     void shouldThrowExceptionWhenTcknIsInvalid() {
-        // Arrange
-        when(tcknValidator.validate(anyString())).thenReturn(false);
+        when(tcknValidator.validateTckn(anyString())).thenReturn(false);
 
-        // Act
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                () -> service.processPolicyCreation("111", "4000123456789010"));
+                () -> service.process("111", "4000123456789010"));
 
-        // Assert
         assertEquals("Hata: TCKN doğrulaması başarısız!", exception.getMessage());
     }
 
     @Test
     void shouldThrowExceptionWhenCardIsInvalid() {
-        // Arrange
-        when(tcknValidator.validate(anyString())).thenReturn(true);
-        when(luhnValidator.validate(anyString())).thenReturn(false);
+        when(tcknValidator.validateTckn(anyString())).thenReturn(true);
+        when(luhnValidator.validateCard(anyString())).thenReturn(false);
 
-        // Act
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                () -> service.processPolicyCreation("12345678901", "9999"));
+                () -> service.process("12345678901", "9999"));
 
-        // Assert
         assertEquals("Hata: Kredi kartı doğrulaması başarısız!", exception.getMessage());
     }
 }
