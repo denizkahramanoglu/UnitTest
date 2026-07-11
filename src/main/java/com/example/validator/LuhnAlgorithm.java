@@ -1,6 +1,10 @@
 package com.example.validator;
 
 public class LuhnAlgorithm {
+
+    private LuhnAlgorithm() {
+        throw new IllegalStateException("Utility class");
+    }
     public static boolean isValid(String cardNumber) {
         int sum = 0;
         boolean alternate = false;
